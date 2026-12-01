@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuis Interaktif STS Gasal Matematika Kelas VIII</title>
+<style>
+:root{
+  --indigo:#3730a3;--indigo2:#4f46e5;--indigo-light:#eef2ff;
+  --teal:#0f766e;--teal-light:#ccfbf1;--amber:#a16207;--amber-light:#fef3c7;
+  --pink:#9d174d;--pink-light:#fce7f3;--sky:#075985;--sky-light:#e0f2fe;
+  --green:#15803d;--green-light:#dcfce7;--red:#b91c1c;--red-light:#fee2e2;
+  --ink:#0f172a;--text:#334155;--muted:#64748b;--line:#e2e8f0;--soft:#f8fafc;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,"Segoe UI",Arial,sans-serif;min-height:100vh;background:linear-gradient(155deg,#1e1b4b 0%,#312e81 48%,#0f172a 100%);padding:24px 14px 56px;color:var(--text)}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.28;background-image:linear-gradient(rgba(199,210,254,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(199,210,254,.12) 1px,transparent 1px);background-size:34px 34px}
+.header{max-width:790px;margin:0 auto 20px;text-align:center;position:relative;z-index:1}
+.header-badge{display:inline-block;border:1px solid rgba(165,180,252,.45);background:rgba(99,102,241,.24);color:#e0e7ff;border-radius:99px;padding:5px 14px;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;margin-bottom:10px}
+.header h1{font-size:clamp(22px,4vw,29px);line-height:1.25;color:#fff;font-weight:850;margin-bottom:6px}
+.header p{font-size:14px;color:#c7d2fe}
+.card{position:relative;z-index:1;background:#fff;max-width:790px;margin:0 auto;border-radius:22px;overflow:hidden;box-shadow:0 28px 75px rgba(0,0,0,.45),0 0 0 1px rgba(199,210,254,.22)}
+#start-screen{padding:30px 28px 28px}
+.start-icon{text-align:center;font-size:44px;margin-bottom:8px}
+.start-title{text-align:center;color:var(--ink);font-size:22px;font-weight:850;margin-bottom:8px}
+.start-desc{text-align:center;color:var(--muted);font-size:14px;line-height:1.7;max-width:620px;margin:0 auto 18px}
+.info-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.info-card{background:var(--soft);border:1px solid var(--line);border-radius:12px;text-align:center;padding:12px 6px}
+.info-card .num{font-size:24px;font-weight:850;color:var(--indigo)}
+.info-card .lab{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:3px}
+.topic-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.topic-card{display:flex;gap:10px;align-items:flex-start;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:13px}
+.topic-icon{font-size:21px}
+.topic-card strong{display:block;font-size:13px;color:var(--ink);margin-bottom:3px}
+.topic-card span{display:block;color:var(--muted);font-size:12px;line-height:1.5}
+.notice{background:#fffbeb;border:1px solid #fde68a;border-radius:11px;padding:12px 14px;color:#854d0e;font-size:13px;line-height:1.6;margin-bottom:14px}
+.ref-note{font-size:11.5px;color:var(--muted);line-height:1.65;text-align:center;margin-bottom:13px}
+.references{border:1px solid var(--line);border-radius:10px;background:#fff;margin:0 0 17px;color:var(--muted);font-size:12px}
+.references summary{cursor:pointer;padding:10px 13px;color:#475569;font-weight:800}
+.references-body{padding:0 13px 12px;line-height:1.65}
+.references-body p{margin:7px 0}
+.btn-start,.btn-primary,.btn-restart{border:0;border-radius:10px;background:linear-gradient(135deg,#3730a3,#6366f1);color:#fff;font-weight:800;cursor:pointer;transition:filter .15s,transform .1s}
+.btn-start{width:100%;padding:14px;font-size:16px;box-shadow:0 5px 18px rgba(67,56,202,.28)}
+.btn-start:hover,.btn-primary:hover,.btn-restart:hover{filter:brightness(1.08)}
+.btn-start:active,.btn-primary:active,.btn-restart:active{transform:scale(.99)}
+#quiz-screen{display:none}
+.top-bar{padding:20px 26px 0}
+.meta-row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.topic-badge,.part-badge{font-size:10.5px;font-weight:800;border-radius:99px;padding:5px 10px;letter-spacing:.035em}
+.topic-badge{background:var(--indigo-light);color:var(--indigo)}
+.part-badge{background:#f1f5f9;color:#475569}
+.q-counter{font-size:12px;color:#94a3b8;font-weight:700}
+.score-pill{background:#312e81;color:#fff;border-radius:99px;padding:5px 11px;font-size:12px;font-weight:800}
+.prog-track{height:6px;border-radius:99px;background:#f1f5f9;overflow:hidden}
+.prog-fill{height:100%;width:0;background:linear-gradient(90deg,#3730a3,#818cf8);transition:width .3s}
+.card-body{padding:22px 26px 26px}
+.q-num{font-size:11px;font-weight:800;color:#94a3b8;letter-spacing:.08em;text-transform:uppercase;margin-bottom:7px}
+.q-title{font-size:16px;font-weight:650;color:var(--ink);line-height:1.75;margin-bottom:15px;white-space:pre-wrap}
+.q-instruction{font-size:12px;color:var(--muted);background:var(--soft);border:1px solid var(--line);border-radius:9px;padding:9px 12px;margin-bottom:13px;line-height:1.55}
+.options{display:flex;flex-direction:column;gap:9px;margin-bottom:15px}
+.opt{display:flex;align-items:flex-start;gap:11px;width:100%;border:1.5px solid var(--line);border-radius:11px;background:#fff;padding:12px 14px;cursor:pointer;text-align:left;transition:all .15s;color:var(--text);font:inherit;line-height:1.6}
+.opt:hover:not(:disabled){border-color:#818cf8;background:var(--indigo-light);transform:translateX(2px)}
+.opt:disabled{cursor:default;opacity:1}
+.opt-key{display:flex;align-items:center;justify-content:center;flex:0 0 27px;height:27px;border-radius:8px;background:#f1f5f9;color:#475569;font-size:12px;font-weight:850}
+.opt-text{font-size:14px;line-height:1.6;flex:1}
+.opt.selected{border-color:#6366f1;background:#eef2ff}
+.opt.correct{border-color:#22c55e!important;background:var(--green-light)!important}
+.opt.correct .opt-key{background:#16a34a;color:#fff}
+.opt.wrong{border-color:#ef4444!important;background:var(--red-light)!important}
+.opt.wrong .opt-key{background:#dc2626;color:#fff}
+.opt.selected .opt-key{background:#4f46e5;color:#fff}
+.check-row{display:flex;justify-content:flex-end;margin:6px 0 16px}
+.btn-primary{padding:10px 17px;font-size:13px}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed}
+.statement-list{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.statement{border:1.5px solid var(--line);border-radius:11px;padding:12px 13px;background:#fff}
+.statement-text{font-size:13.5px;color:var(--ink);line-height:1.65;margin-bottom:9px}
+.statement-meta{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.statement-letter{font-size:11px;color:#94a3b8;font-weight:800}
+.tf-choice{display:flex;gap:7px}
+.tf-btn{border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#475569;padding:6px 12px;font-size:12px;font-weight:800;cursor:pointer}
+.tf-btn:hover:not(:disabled){background:#eef2ff;border-color:#818cf8}
+.tf-btn.active{background:#3730a3;border-color:#3730a3;color:#fff}
+.tf-btn:disabled{cursor:default;opacity:1}
+.statement.ok{border-color:#86efac;background:#f0fdf4}
+.statement.bad{border-color:#fca5a5;background:#fef2f2}
+.feedback{display:none;border-radius:12px;padding:15px 16px;margin:14px 0 16px}
+.feedback.show{display:block}
+.feedback.ok{background:#f0fdf4;border:1.5px solid #86efac}
+.feedback.bad{background:#fef2f2;border:1.5px solid #fca5a5}
+.fb-head{font-weight:850;font-size:14px;margin-bottom:7px}
+.feedback.ok .fb-head{color:#166534}
+.feedback.bad .fb-head{color:#991b1b}
+.fb-key{color:#334155;font-size:13px;line-height:1.65;margin-bottom:10px}
+.fb-title{font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:850;color:var(--indigo);margin:10px 0 8px}
+.step{display:flex;gap:9px;margin:7px 0;align-items:flex-start}
+.step-num{flex:0 0 21px;height:21px;background:#e0e7ff;color:#3730a3;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:850;margin-top:1px}
+.step-text{font-size:13px;line-height:1.7;color:#334155}
+.review-line{padding:8px 10px;background:rgba(255,255,255,.75);border:1px solid #dbeafe;border-radius:8px;margin:7px 0;font-size:12.5px;line-height:1.65;color:#334155}
+.review-line.good{border-color:#86efac;background:#f7fff9}
+.review-line.bad{border-color:#fca5a5;background:#fffafa}
+.conclusion{border:1px solid #c7d2fe;background:#fff;border-radius:9px;padding:10px 12px;margin-top:11px;font-size:13px;font-weight:800;color:#3730a3;line-height:1.6}
+.nav-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px}
+.btn{border:1.5px solid #cbd5e1;border-radius:9px;background:#fff;color:#475569;padding:10px 15px;font-size:13px;font-weight:750;cursor:pointer}
+.btn:hover:not(:disabled){background:#f1f5f9}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.nav-hint{font-size:11px;text-align:center;color:#94a3b8;flex:1;line-height:1.4}
+#score-screen{display:none;padding:28px 26px 32px}
+.score-header{text-align:center;margin-bottom:20px}
+.trophy{width:82px;height:82px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 13px;background:linear-gradient(135deg,#fef3c7,#fde68a)}
+.score-big{font-size:48px;line-height:1;font-weight:900;color:var(--ink)}
+.score-label{color:#94a3b8;font-size:13px;margin:5px 0 9px}
+.score-msg{font-size:19px;font-weight:850;color:var(--ink);margin-bottom:4px}
+.score-sub{font-size:13px;color:var(--muted);line-height:1.55}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px}
+.stat{background:var(--soft);border:1px solid var(--line);border-radius:11px;padding:12px;text-align:center}
+.stat-num{font-size:22px;font-weight:900;color:var(--ink)}
+.stat-label{font-size:10px;color:#94a3b8;text-transform:uppercase;letter-spacing:.05em;margin-top:3px}
+.stat.green .stat-num{color:var(--green)}.stat.red .stat-num{color:var(--red)}
+.section-title{font-size:11px;color:#94a3b8;font-weight:850;text-transform:uppercase;letter-spacing:.07em;margin:21px 0 12px}
+.topic-bars{display:flex;flex-direction:column;gap:11px;margin-bottom:20px}
+.topic-row{display:flex;align-items:center;gap:9px}
+.topic-label{min-width:190px;max-width:52%;font-size:12px;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topic-track{height:7px;background:#e2e8f0;border-radius:99px;flex:1;overflow:hidden}
+.topic-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#3730a3,#818cf8)}
+.topic-count{min-width:35px;text-align:right;font-size:11px;font-weight:800;color:#64748b}
+.rv-list{display:flex;flex-direction:column;gap:8px}
+details.rv{border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+details.rv.ok{border-color:#86efac}
+details.rv.bad{border-color:#fca5a5}
+details.rv summary{display:flex;align-items:center;gap:9px;padding:11px 13px;cursor:pointer;list-style:none;font-size:12.5px;font-weight:750;color:#334155}
+details.rv summary::-webkit-details-marker{display:none}
+details.rv.ok summary{background:#f0fdf4}
+details.rv.bad summary{background:#fef2f2}
+.rv-icon{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:900;flex-shrink:0;background:#16a34a}
+details.rv.bad .rv-icon{background:#dc2626}
+.rv-body{padding:13px;background:#fff}
+.rv-q{font-size:13px;font-weight:750;line-height:1.65;color:var(--ink);margin-bottom:8px}
+.rv-detail{font-size:12.5px;line-height:1.7;color:#475569;margin-bottom:8px}
+.btn-restart{width:100%;padding:13px;font-size:15px;margin-top:22px}
+.source-end{text-align:center;color:#94a3b8;font-size:11px;line-height:1.65;margin-top:14px}
+@media(max-width:600px){
+ body{padding:14px 9px 40px}
+ #start-screen,#score-screen{padding:22px 15px}
+ .card-body{padding:19px 14px 20px}
+ .top-bar{padding:17px 14px 0}
+ .info-grid{grid-template-columns:repeat(2,1fr)}
+ .topic-grid{grid-template-columns:1fr}
+ .q-title{font-size:15px}
+ .opt-text{font-size:13px}
+ .topic-label{min-width:110px;font-size:10.5px}
+ .nav-row{gap:6px}
+ .btn{padding:9px 10px;font-size:12px}
+ .nav-hint{font-size:10px}
+ .statement-meta{align-items:flex-start;flex-direction:column}
+}
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="header-badge">📐 Matematika Kelas VIII</div>
+  <h1>Kuis Interaktif Persiapan STS Gasal</h1>
+  <p>30 soal • 3 bentuk soal • kunci dan pembahasan langsung</p>
+</header>
+<main class="card">
+  <section id="start-screen">
+    <div class="start-icon">🧠</div>
+    <h2 class="start-title">Siap Menguji Pemahamanmu?</h2>
+    <p class="start-desc">Kuis ini disusun dari dokumen Latihan Soal Matematika Kelas VIII STS Gasal 2026/2027. Jawablah setiap soal, periksa hasilnya, lalu pelajari pembahasan langkah demi langkah.</p>
+    <div class="info-grid">
+      <div class="info-card"><div class="num">30</div><div class="lab">Nomor soal</div></div>
+      <div class="info-card"><div class="num">3</div><div class="lab">Bentuk soal</div></div>
+      <div class="info-card"><div class="num">100</div><div class="lab">Poin maksimal</div></div>
+      <div class="info-card"><div class="num">✓</div><div class="lab">Pembahasan</div></div>
+    </div>
+    <div class="topic-grid">
+      <div class="topic-card"><div class="topic-icon">📐</div><div><strong>Teorema Pythagoras</strong><span>Panjang sisi, klasifikasi segitiga, segitiga istimewa, diagonal, dan penerapan.</span></div></div>
+      <div class="topic-card"><div class="topic-icon">📍</div><div><strong>Koordinat Kartesius</strong><span>Jarak dua titik, kesikuan, keliling, dan perbandingan rute.</span></div></div>
+      <div class="topic-card"><div class="topic-icon">📦</div><div><strong>Bangun Ruang Sisi Datar</strong><span>Tinggi segitiga sama kaki dan diagonal bidang/ruang kubus serta balok.</span></div></div>
+      <div class="topic-card"><div class="topic-icon">🧮</div><div><strong>Persamaan Linear Satu Variabel</strong><span>Persamaan, keliling, harga barang, tiket, biaya, dan jarak.</span></div></div>
+      <div class="topic-card"><div class="topic-icon">⚖️</div><div><strong>Pertidaksamaan Linear Satu Variabel</strong><span>Model pertidaksamaan, batas nilai, anggaran, dan kondisi untung/rugi.</span></div></div>
+    </div>
+    <div class="notice"><strong>Petunjuk:</strong> Nomor 1–10 pilih satu jawaban. Nomor 11–20 pilih semua jawaban yang benar. Nomor 21–30 tentukan Benar atau Salah untuk setiap pernyataan. Jawaban akan terkunci setelah diperiksa.</div>
+    <p class="ref-note">Skor dihitung berdasarkan nomor yang dijawab seluruhnya dengan benar. Pada pilihan ganda kompleks dan benar-salah, semua pilihan/pernyataan dalam satu nomor harus tepat agar nomor tersebut memperoleh poin.</p>
+    <details class="references">
+      <summary>📚 Sumber dan referensi materi</summary>
+      <div class="references-body">
+        <p><strong>1.</strong> Kisi-Kisi Soal Sumatif Tengah Semester (STS) Gasal SMP Negeri 16 Surabaya, Mata Pelajaran Matematika Kelas VIII, Tahun Pelajaran 2026/2027, hlm. 1–3. Menjadi acuan indikator, materi, bentuk, dan urutan soal.</p>
+        <p><strong>2.</strong> Tohir, M., As’ari, A. R., Anam, A. C., &amp; Taufiq, I. (2022). <em>Matematika untuk SMP/MTs Kelas VIII</em>. Jakarta: Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi, Pusat Perbukuan. ISBN 978-602-427-919-6. Bab 2 “Teorema Pythagoras” (hlm. 45–96) dan Bab 3 “Persamaan Linier dan Pertidaksamaan Linier Satu Variabel” (hlm. 97–136).</p>
+        <p><strong>3.</strong> OpenStax. (2017). <em>Elementary Algebra 2e</em>, Section 2.7 “Solve Linear Inequalities”. Rice University. Digunakan sebagai bacaan pendamping aturan operasi pada pertidaksamaan.</p>
+      </div>
+    </details>
+    <button class="btn-start" onclick="startQuiz()">✏️ Mulai Kuis</button>
+  </section>
+
+  <section id="quiz-screen">
+    <div class="top-bar">
+      <div class="meta-row">
+        <span class="part-badge" id="part-badge"></span>
+        <span class="topic-badge" id="topic-badge"></span>
+        <span class="q-counter" id="q-counter"></span>
+        <span class="score-pill" id="score-pill">Skor: 0 / 30</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+    </div>
+    <div class="card-body">
+      <div class="q-num" id="q-num"></div>
+      <div class="q-title" id="q-title"></div>
+      <div id="q-instruction" class="q-instruction"></div>
+      <div id="interaction"></div>
+      <div id="feedback" class="feedback"></div>
+      <div class="nav-row">
+        <button class="btn" id="prev-btn" onclick="prevQ()">← Sebelumnya</button>
+        <span class="nav-hint" id="nav-hint"></span>
+        <button class="btn btn-primary" id="next-btn" onclick="nextQ()">Selanjutnya →</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="score-screen">
+    <div class="score-header">
+      <div class="trophy" id="trophy">🏆</div>
+      <div class="score-big" id="score-big">0</div>
+      <div class="score-label">dari 100 poin</div>
+      <div class="score-msg" id="score-msg"></div>
+      <div class="score-sub" id="score-sub"></div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat green"><div class="stat-num" id="s-benar">0</div><div class="stat-label">✓ Benar</div></div>
+      <div class="stat red"><div class="stat-num" id="s-salah">0</div><div class="stat-label">✗ Belum tepat</div></div>
+      <div class="stat"><div class="stat-num" id="s-pct">0%</div><div class="stat-label">Persentase</div></div>
+    </div>
+    <div class="section-title">Capaian per Materi</div>
+    <div class="topic-bars" id="topic-bars"></div>
+    <div class="section-title">Rekap jawaban dan pembahasan (ketuk nomor untuk membuka)</div>
+    <div class="rv-list" id="rv-list"></div>
+    <button class="btn-restart" onclick="restartQuiz()">🔄 Ulangi Kuis</button>
+    <div class="source-end">Disusun berdasarkan Latihan Soal Matematika Kelas VIII • STS Gasal 2026/2027.<br>Angka dan konteks soal mengikuti dokumen latihan yang diberikan.</div>
+  </section>
+</main>
+<script>
+const Q = [{"num":1,"part":"A","type":"single","group":"pyth","q":"Sebuah tiang bendera berdiri tegak di titik Q. Titik P berada di puncak tiang dan titik R adalah tempat patok tali di tanah. Jarak kaki tiang Q ke patok R adalah 5 m, sedangkan tinggi tiang PQ adalah 12 m. Tali dipasang lurus dari P ke R. Berapa panjang tali PR?","options":["12 m","13 m","14 m","17 m"],"key":1,"steps":["Segitiga PQR siku-siku di Q. Diketahui PQ = 12 m dan QR = 5 m. Tali PR adalah sisi miring.","Gunakan teorema Pythagoras: PR² = PQ² + QR² = 12² + 5² = 144 + 25 = 169.","PR = √169 = 13 m. Jadi panjang tali yang diperlukan adalah 13 m."],"level":"Mudah"},{"num":2,"part":"A","type":"single","group":"pyth","q":"Sebuah bingkai berbentuk segitiga siku-siku memiliki panjang sisi siku-siku 9 cm dan 12 cm. Lis aluminium yang tersisa hanya 34 cm. Untuk membuat bingkai, seluruh keliling segitiga harus tertutup lis. Evaluasi ketersediaan lis tersebut.","options":["Lis cukup dan tersisa 2 cm.","Lis kurang 2 cm.","Lis kurang 10 cm.","Lis cukup dan tersisa 10 cm."],"key":1,"steps":["Sisi miring bingkai = √(9² + 12²) = √(81 + 144) = √225 = 15 cm.","Keliling bingkai = 9 + 12 + 15 = 36 cm.","Lis yang tersedia 34 cm, sedangkan kebutuhan 36 cm. Kekurangan = 36 − 34 = 2 cm."],"level":"Sedang"},{"num":3,"part":"A","type":"single","group":"pyth","q":"Dua segitiga siku-siku saling berbagi sisi AC. Pada segitiga ABC, sudut B siku-siku, AB = 6 cm dan BC = 8 cm. Pada segitiga ACD, sudut C siku-siku dan CD = 24 cm. Berapakah panjang AD?","options":["18 cm","20 cm","24 cm","26 cm"],"key":3,"steps":["Pada segitiga ABC: AC² = AB² + BC² = 6² + 8² = 36 + 64 = 100, sehingga AC = 10 cm.","Pada segitiga ACD yang siku-siku di C: AD² = AC² + CD² = 10² + 24² = 100 + 576 = 676.","AD = √676 = 26 cm."],"level":"Sedang"},{"num":4,"part":"A","type":"single","group":"pyth","q":"Sebuah segitiga siku-siku memiliki sudut 30° dan hipotenusa 20 cm. Pernyataan manakah yang tepat mengenai panjang kedua sisi siku-sikunya?","options":["Sisi di depan 30° = 10√3 cm dan sisi lainnya = 10 cm.","Sisi di depan 30° = 10 cm dan sisi lainnya = 10√3 cm.","Kedua sisi siku-siku masing-masing 20 cm.","Kedua sisi siku-siku masing-masing 10 cm."],"key":1,"steps":["Pada segitiga 30°–60°–90°, perbandingan sisi di depan 30°, di depan 60°, dan hipotenusa adalah 1 : √3 : 2.","Jika hipotenusa 20 cm, faktor pengalinya adalah 10 karena 2 × 10 = 20.","Sisi di depan 30° = 10 cm dan sisi di depan 60° = 10√3 cm."],"level":"Sedang"},{"num":5,"part":"A","type":"single","group":"pyth","q":"Sebuah taman berbentuk persegi panjang memiliki panjang 15 m dan lebar 8 m. Pengelola ingin memasang jalur lurus dari satu sudut taman ke sudut yang berhadapan. Berapa panjang jalur tersebut?","options":["15 m","17 m","19 m","23 m"],"key":1,"steps":["Diagonal taman merupakan sisi miring segitiga siku-siku dengan sisi siku-siku 15 m dan 8 m.","d² = 15² + 8² = 225 + 64 = 289.","d = √289 = 17 m."],"level":"Mudah"},{"num":6,"part":"A","type":"single","group":"plsv","q":"Sebuah halaman berbentuk persegi panjang memiliki lebar x meter dan panjang (x + 4) meter. Keliling halaman tersebut 40 meter. Berapakah nilai x?","options":["6","8","10","12"],"key":1,"steps":["Keliling persegi panjang K = 2(p + l). Dengan p = x + 4 dan l = x, diperoleh 2[(x + 4) + x] = 40.","2(2x + 4) = 40 → 4x + 8 = 40 → 4x = 32.","x = 8. Jadi lebar halaman adalah 8 meter."],"level":"Mudah"},{"num":7,"part":"A","type":"single","group":"plsv","q":"Seseorang membayar belanjaannya dengan uang Rp150.000,00 dan menerima kembalian Rp27.000,00. Berapakah harga seluruh barang yang dibeli?","options":["Rp117.000,00","Rp123.000,00","Rp127.000,00","Rp173.000,00"],"key":1,"steps":["Harga barang = uang yang dibayarkan − uang kembalian.","Harga barang = Rp150.000,00 − Rp27.000,00 = Rp123.000,00."],"level":"Mudah"},{"num":8,"part":"A","type":"single","group":"plsv","q":"Di sebuah taman, harga tiket masuk adalah Rp10.000,00 per orang dan sewa sepeda Rp15.000,00 per unit. Delapan orang membeli tiket dan total pembayaran tiket serta sewa sepeda adalah Rp170.000,00. Berapa unit sepeda yang disewa?","options":["4 unit","5 unit","6 unit","7 unit"],"key":2,"steps":["Biaya tiket untuk 8 orang = 8 × Rp10.000,00 = Rp80.000,00.","Misalkan banyak sepeda yang disewa x unit. Modelnya 80.000 + 15.000x = 170.000.","15.000x = 90.000 → x = 90.000 ÷ 15.000 = 6. Jadi ada 6 sepeda yang disewa."],"level":"Sedang"},{"num":9,"part":"A","type":"single","group":"ptlsv","q":"Nilai dua ujian matematika seorang siswa adalah 75 dan 82. Siswa tersebut akan mengikuti ujian ketiga dengan nilai x. Agar rata-rata dari ketiga ujian minimal 80, nilai x harus memenuhi ....","options":["x ≥ 80","x ≥ 82","x ≥ 83","x ≥ 85"],"key":2,"steps":["Rata-rata minimal 80 berarti (75 + 82 + x) / 3 ≥ 80.","157 + x ≥ 240 → x ≥ 240 − 157.","x ≥ 83. Jadi nilai ujian ketiga minimal 83."],"level":"Sedang"},{"num":10,"part":"A","type":"single","group":"ptlsv","q":"Dina memiliki uang paling banyak Rp120.000,00. Ia sudah membeli alat tulis seharga Rp24.000,00 dan akan membeli buku tulis seharga Rp8.000,00 per buah. Jika banyak buku tulis yang dibeli adalah x, model pertidaksamaan yang tepat adalah ....","options":["24.000 + 8.000x ≥ 120.000","24.000 + 8.000x ≤ 120.000","24.000x + 8.000 ≤ 120.000","24.000 + 8.000 = 120.000"],"key":1,"steps":["Uang yang sudah dipakai adalah Rp24.000,00. Harga x buku adalah Rp8.000x.","Karena jumlah pengeluaran tidak boleh melebihi Rp120.000,00, modelnya 24.000 + 8.000x ≤ 120.000.","Tanda ≤ digunakan karena pengeluaran boleh sama dengan atau lebih kecil daripada anggaran."],"level":"Sedang"},{"num":11,"part":"B","type":"multi","group":"pyth","q":"Perhatikan tiga kelompok panjang sisi segitiga berikut. Pilih semua pernyataan klasifikasi yang benar berdasarkan kebalikan teorema Pythagoras.","options":["Segitiga dengan sisi 6 cm, 8 cm, dan 10 cm merupakan segitiga siku-siku.","Segitiga dengan sisi 4 cm, 5 cm, dan 8 cm merupakan segitiga tumpul.","Segitiga dengan sisi 5 cm, 6 cm, dan 7 cm merupakan segitiga lancip.","Segitiga dengan sisi 8 cm, 15 cm, dan 17 cm merupakan segitiga tumpul.","Segitiga dengan sisi 3 cm, 4 cm, dan 6 cm merupakan segitiga siku-siku."],"key":[0,1,2],"steps":["A benar: 6² + 8² = 36 + 64 = 100 = 10², sehingga segitiga siku-siku.","B benar: sisi terpanjang 8. Karena 8² = 64 > 4² + 5² = 41, segitiga tumpul.","C benar: sisi terpanjang 7. Karena 7² = 49 < 5² + 6² = 61, segitiga lancip.","D salah: 8² + 15² = 17², sehingga segitiga 8-15-17 siku-siku, bukan tumpul.","E salah: 6² = 36 > 3² + 4² = 25, sehingga segitiga tumpul, bukan siku-siku."],"level":"Menengah"},{"num":12,"part":"B","type":"multi","group":"koord","q":"Diketahui titik A(1, 2), B(1, 8), dan C(9, 2) pada bidang koordinat Kartesius. Pilih semua pernyataan yang benar.","options":["AB merupakan ruas garis vertikal dengan panjang 6 satuan.","AC merupakan ruas garis horizontal dengan panjang 8 satuan.","AB tegak lurus AC sehingga sudut BAC adalah 90°.","Panjang BC adalah 12 satuan.","Sudut ABC merupakan sudut siku-siku."],"key":[0,1,2],"steps":["A benar: koordinat x tetap 1, sedangkan perubahan y adalah 8 − 2 = 6. Jadi AB vertikal dan panjangnya 6.","B benar: koordinat y tetap 2, sedangkan perubahan x adalah 9 − 1 = 8. Jadi AC horizontal dan panjangnya 8.","C benar: garis vertikal tegak lurus garis horizontal, sehingga AB ⟂ AC dan ∠BAC = 90°.","D salah: BC = √[(9 − 1)² + (2 − 8)²] = √(64 + 36) = 10, bukan 12.","E salah: sudut siku-siku berada di A, bukan B."],"level":"Menengah"},{"num":13,"part":"B","type":"multi","group":"pyth","q":"Tiga segitiga siku-siku sama kaki disusun bertingkat. Segitiga pertama (T1) memiliki kedua sisi siku-siku 4 cm. Hipotenusa T1 menjadi panjang masing-masing sisi siku-siku segitiga kedua (T2). Hipotenusa T2 menjadi panjang masing-masing sisi siku-siku segitiga ketiga (T3). Pilih semua pernyataan yang benar.","options":["Setiap segitiga memiliki sudut 45°, 45°, dan 90°.","Hipotenusa T1 adalah 4√2 cm.","Hipotenusa T2 adalah 8 cm.","Hipotenusa T3 adalah 8√2 cm.","Jumlah segitiga siku-siku sama kaki pada susunan tersebut adalah 4."],"key":[0,1,2,3],"steps":["A benar: ketiga segitiga siku-siku sama kaki memiliki dua sudut lancip sama besar, masing-masing 45°.","B benar: hipotenusa T1 = √(4² + 4²) = √32 = 4√2 cm.","C benar: kaki T2 masing-masing 4√2 cm, sehingga hipotenusanya √[(4√2)² + (4√2)²] = 8 cm.","D benar: kaki T3 masing-masing 8 cm, sehingga hipotenusanya √(8² + 8²) = 8√2 cm.","E salah: susunan tersebut memuat tepat tiga segitiga, yaitu T1, T2, dan T3."],"level":"Menengah"},{"num":14,"part":"B","type":"multi","group":"pyth","q":"Pada denah sebuah taman berbentuk persegi panjang berukuran 20 m × 14 m terdapat kolam berbentuk segitiga siku-siku dengan sisi siku-siku 6 m dan 8 m, serta area taman bunga berbentuk persegi panjang berukuran 8 m × 5 m. Pilih semua pernyataan yang benar.","options":["Panjang sisi miring kolam adalah 10 m.","Keliling kolam adalah 24 m.","Keliling taman persegi panjang adalah 68 m.","Luas taman bunga adalah 40 m².","Luas taman bunga adalah 45 m²."],"key":[0,1,2,3],"steps":["A benar: sisi miring kolam = √(6² + 8²) = √100 = 10 m.","B benar: keliling kolam = 6 + 8 + 10 = 24 m.","C benar: keliling taman = 2(20 + 14) = 68 m.","D benar: luas taman bunga = 8 × 5 = 40 m².","E salah: hasil perkalian 8 × 5 adalah 40 m², bukan 45 m²."],"level":"Menengah"},{"num":15,"part":"B","type":"multi","group":"koord","q":"Diketahui empat titik A(1, 1), B(7, 1), C(7, 9), dan D(1, 9). Pilih semua hasil pengukuran jarak yang benar.","options":["AB = 6 satuan.","BC = 8 satuan.","AC = 10 satuan.","BD = 14 satuan.","Keliling ABCD = 28 satuan."],"key":[0,1,2,4],"steps":["A benar: AB = |7 − 1| = 6 satuan.","B benar: BC = |9 − 1| = 8 satuan.","C benar: AC = √[(7 − 1)² + (9 − 1)²] = √(36 + 64) = 10 satuan.","D salah: BD juga diagonal persegi panjang, sehingga panjangnya 10 satuan, bukan 14.","E benar: keliling ABCD = 6 + 8 + 6 + 8 = 28 satuan."],"level":"Menengah"},{"num":16,"part":"B","type":"multi","group":"plsv","q":"Perhatikan persamaan 3(2x − 5) + 4 = 5x + 8. Pilih semua pernyataan yang benar.","options":["Penyelesaian persamaan adalah x = 19.","Nilai ruas kiri saat x = 19 adalah 103.","Nilai ruas kanan saat x = 19 adalah 103.","Nilai x = 18 memenuhi persamaan.","Nilai x = −19 memenuhi persamaan."],"key":[0,1,2],"steps":["A benar: 3(2x − 5) + 4 = 5x + 8 → 6x − 11 = 5x + 8 → x = 19.","B benar: ruas kiri saat x = 19 adalah 3(38 − 5) + 4 = 99 + 4 = 103.","C benar: ruas kanan saat x = 19 adalah 5(19) + 8 = 95 + 8 = 103.","D salah: jika x = 18, ruas kiri = 3(36 − 5) + 4 = 97, sedangkan ruas kanan = 98.","E salah: jika x = −19, ruas kiri = −125, sedangkan ruas kanan = −87."],"level":"Menengah"},{"num":17,"part":"B","type":"multi","group":"plsv","q":"Sebuah usaha batik memiliki biaya tetap Rp150.000,00 dan biaya produksi Rp20.000,00 untuk setiap kain batik. Total biaya produksi pada suatu hari adalah Rp650.000,00. Jika banyak kain yang diproduksi adalah x, pilih semua pernyataan yang benar.","options":["Model persamaannya 150.000 + 20.000x = 650.000.","Jumlah kain batik yang diproduksi adalah 25 lembar.","Biaya variabel seluruh produksi adalah Rp500.000,00.","Jika diproduksi 20 lembar, total biayanya Rp650.000,00.","Jika diproduksi 30 lembar, total biayanya Rp650.000,00."],"key":[0,1,2],"steps":["A benar: biaya total = biaya tetap + biaya per kain × jumlah kain, sehingga 150.000 + 20.000x = 650.000.","B benar: 20.000x = 500.000, sehingga x = 25 kain.","C benar: biaya variabel = 20.000 × 25 = Rp500.000,00.","D salah: untuk 20 kain, biaya total = 150.000 + 20.000(20) = Rp550.000,00.","E salah: untuk 30 kain, biaya total = 150.000 + 20.000(30) = Rp750.000,00."],"level":"Menengah"},{"num":18,"part":"B","type":"multi","group":"plsv","q":"Dua rute menuju sekolah memiliki panjang Rute I = (3y + 5) km dan Rute II = (5y − 7) km. Rute II lebih panjang 16 km daripada Rute I. Pilih semua pernyataan yang benar.","options":["Persamaan yang tepat adalah (5y − 7) − (3y + 5) = 16.","Nilai y adalah 14.","Panjang Rute I adalah 47 km.","Panjang Rute II adalah 63 km.","Selisih kedua rute adalah 26 km."],"key":[0,1,2,3],"steps":["A benar: karena Rute II 16 km lebih panjang, Rute II dikurangi Rute I sama dengan 16.","B benar: 5y − 7 − (3y + 5) = 16 → 2y − 12 = 16 → 2y = 28 → y = 14.","C benar: Rute I = 3(14) + 5 = 47 km.","D benar: Rute II = 5(14) − 7 = 63 km.","E salah: selisihnya 63 − 47 = 16 km, bukan 26 km."],"level":"Menengah"},{"num":19,"part":"B","type":"multi","group":"ptlsv","q":"Sebuah persegi panjang memiliki lebar x cm dan panjang (x + 5) cm. Kelilingnya tidak boleh lebih dari 50 cm. Pilih semua pernyataan yang benar.","options":["Modelnya 2[(x + 5) + x] ≤ 50.","Model sederhananya 4x + 10 ≤ 50.","Nilai x harus memenuhi x ≤ 10.","Lebar 12 cm masih memenuhi ketentuan.","Lebar 8 cm memenuhi ketentuan."],"key":[0,1,2,4],"steps":["A benar: keliling tidak lebih dari 50 cm dinyatakan dengan 2(p + l) ≤ 50.","B benar: dengan p = x + 5 dan l = x, diperoleh 2[(x + 5) + x] ≤ 50 atau 4x + 10 ≤ 50.","C benar: 4x + 10 ≤ 50 → 4x ≤ 40 → x ≤ 10. Karena x adalah lebar, x juga harus positif.","D salah: x = 12 menghasilkan keliling 2[(12 + 5) + 12] = 58 cm, melebihi 50 cm.","E benar: x = 8 menghasilkan keliling 2[(8 + 5) + 8] = 42 cm, sehingga memenuhi ketentuan."],"level":"Menengah"},{"num":20,"part":"B","type":"multi","group":"ptlsv","q":"Pilih semua situasi yang dapat dimodelkan dengan pertidaksamaan linear satu variabel.","options":["Uang untuk membeli camilan paling banyak Rp50.000,00; harga setiap camilan Rp8.000,00 dan jumlah camilan x: 8.000x ≤ 50.000.","Jika x menyatakan umur adik Rani, umur Rani adalah x + 5 tahun. Jika umur Rani tepat 17 tahun: x + 5 = 17.","Jumlah siswa di aula tidak boleh melebihi 32 orang: x ≤ 32.","Tabungan minimal yang harus dicapai adalah Rp200.000,00: x ≥ 200.000.","Selisih antara suatu bilangan x dan bilangan 2 tepat 7: x − 2 = 7."],"key":[0,2,3],"steps":["A benar: kata “paling banyak” berarti ≤, sehingga 8.000x ≤ 50.000 merupakan pertidaksamaan.","B salah: “tepat 17 tahun” dinyatakan dengan persamaan x + 5 = 17.","C benar: “tidak boleh melebihi 32” berarti x ≤ 32.","D benar: “minimal Rp200.000,00” berarti x ≥ 200.000.","E salah: kata “tepat 7” menyatakan persamaan x − 2 = 7, bukan pertidaksamaan."],"level":"Menengah"},{"num":21,"part":"C","type":"tf","group":"pyth","q":"Perhatikan klasifikasi segitiga berdasarkan panjang sisinya.","statements":[{"text":"Segitiga dengan panjang sisi 5 cm, 12 cm, dan 13 cm adalah segitiga siku-siku.","truth":true,"exp":"5² + 12² = 25 + 144 = 169 = 13², sehingga segitiga tersebut siku-siku."},{"text":"Segitiga dengan panjang sisi 7 cm, 8 cm, dan 10 cm adalah segitiga siku-siku.","truth":false,"exp":"10² = 100, sedangkan 7² + 8² = 49 + 64 = 113. Karena 100 < 113, segitiga tersebut lancip, bukan siku-siku."},{"text":"Segitiga dengan panjang sisi 6 cm, 7 cm, dan 10 cm adalah segitiga tumpul.","truth":true,"exp":"10² = 100 > 6² + 7² = 36 + 49 = 85, sehingga segitiga tersebut tumpul."},{"text":"Jika kuadrat sisi terpanjang sama dengan jumlah kuadrat dua sisi lainnya, segitiga tersebut siku-siku.","truth":true,"exp":"Hal tersebut merupakan kebalikan teorema Pythagoras: c² = a² + b² menunjukkan segitiga siku-siku."},{"text":"Jika kuadrat sisi terpanjang lebih kecil daripada jumlah kuadrat dua sisi lainnya, segitiga tersebut tumpul.","truth":false,"exp":"Jika c² < a² + b², segitiga bersifat lancip, bukan tumpul."}],"level":"Menengah"},{"num":22,"part":"C","type":"tf","group":"ruang","q":"Perhatikan beberapa bangun berikut.","statements":[{"text":"Segitiga sama kaki memiliki dua sisi sama panjang, masing-masing 13 cm, dan alas 10 cm. Tinggi segitiga tersebut adalah 12 cm.","truth":true,"exp":"Tinggi membagi alas 10 cm menjadi dua bagian 5 cm. Dengan Pythagoras, h² = 13² − 5² = 169 − 25 = 144, sehingga h = 12 cm."},{"text":"Setengah panjang alas segitiga pada pernyataan (a) adalah 10 cm.","truth":false,"exp":"Setengah alas = 10 ÷ 2 = 5 cm, bukan 10 cm."},{"text":"Diagonal bidang persegi dengan panjang sisi 6 cm adalah 6√2 cm.","truth":true,"exp":"Diagonal persegi = √(6² + 6²) = √72 = 6√2 cm."},{"text":"Diagonal ruang kubus dengan panjang rusuk 4 cm adalah 4√3 cm.","truth":true,"exp":"Diagonal ruang kubus = √(4² + 4² + 4²) = √48 = 4√3 cm."},{"text":"Diagonal ruang balok berukuran 3 cm × 4 cm × 12 cm adalah 13 cm.","truth":true,"exp":"Diagonal ruang = √(3² + 4² + 12²) = √(9 + 16 + 144) = √169 = 13 cm."}],"level":"Menengah"},{"num":23,"part":"C","type":"tf","group":"ruang","q":"Sebuah balok ABCD.EFGH memiliki AB = 6 cm, BC = 8 cm, dan AE = 24 cm. Kawat akan dipasang sepanjang diagonal ruang balok.","statements":[{"text":"Diagonal bidang AC pada alas balok adalah 10 cm.","truth":true,"exp":"AC = √(6² + 8²) = √100 = 10 cm."},{"text":"Diagonal ruang AG adalah 26 cm.","truth":true,"exp":"AG = √(AC² + AE²) = √(10² + 24²) = √676 = 26 cm."},{"text":"Semua diagonal ruang balok tersebut memiliki panjang yang sama.","truth":true,"exp":"Keempat diagonal ruang balok menghubungkan pasangan titik sudut yang berhadapan dan memiliki panjang sama."},{"text":"Panjang AG sama dengan 24 cm.","truth":false,"exp":"Panjang AG adalah 26 cm. Nilai 24 cm merupakan tinggi balok AE, bukan diagonal ruang."}],"level":"Menengah"},{"num":24,"part":"C","type":"tf","group":"pyth","q":"Sebuah ramp memiliki panjang 10 m dan membentuk sudut 60° terhadap permukaan tanah yang datar. Ramp, tinggi vertikal, dan jarak mendatar membentuk segitiga siku-siku.","statements":[{"text":"Panjang ramp merupakan sisi miring segitiga, yaitu 10 m.","truth":true,"exp":"Ramp berhadapan dengan sudut siku-siku pada segitiga yang terbentuk, sehingga merupakan sisi miring sepanjang 10 m."},{"text":"Jarak mendatar dari pangkal ke ujung ramp adalah 5 m.","truth":true,"exp":"Segitiga 30°–60°–90° memiliki sisi di depan 30° sepanjang setengah hipotenusa. Jarak mendatar = 10 ÷ 2 = 5 m."},{"text":"Tinggi vertikal ramp adalah 5√3 m.","truth":true,"exp":"Tinggi = √(10² − 5²) = √75 = 5√3 m."},{"text":"Tinggi vertikal ramp adalah 5 m.","truth":false,"exp":"Tinggi vertikalnya 5√3 m (sekitar 8,66 m), bukan 5 m."},{"text":"Tinggi vertikal lebih panjang daripada jarak mendatarnya.","truth":true,"exp":"5√3 ≈ 8,66 m, lebih besar daripada jarak mendatar 5 m."}],"level":"Menengah"},{"num":25,"part":"C","type":"tf","group":"koord","q":"Sebuah drone bergerak dari titik A(1, 1) ke B(7, 9). Setiap satu satuan pada grid mewakili 1 km. Jalur darat mengikuti garis-garis grid, sedangkan drone bergerak lurus dari A ke B.","statements":[{"text":"Panjang jalur darat yang bergerak mendatar lalu vertikal adalah 14 km.","truth":true,"exp":"Perubahan mendatar = 7 − 1 = 6 km dan perubahan vertikal = 9 − 1 = 8 km. Jalur grid = 6 + 8 = 14 km."},{"text":"Jarak lurus yang ditempuh drone adalah 10 km.","truth":true,"exp":"Jarak lurus = √(6² + 8²) = √100 = 10 km."},{"text":"Drone menghemat jarak 4 km dibandingkan jalur grid.","truth":true,"exp":"Penghematan = 14 − 10 = 4 km."},{"text":"Persentase penghematan jarak adalah 40% jika dibandingkan dengan jalur grid.","truth":false,"exp":"Persentase penghematan = (4 ÷ 14) × 100% ≈ 28,57%, bukan 40%."},{"text":"Persentase penghematan jarak adalah sekitar 28,57% jika dibandingkan dengan jalur grid.","truth":true,"exp":"Persentase penghematan = (4 ÷ 14) × 100% ≈ 28,57%."}],"level":"Menengah"},{"num":26,"part":"C","type":"tf","group":"plsv","q":"Harga satu bungkus mi instan adalah x rupiah. Harga satu bungkus kopi Rp3.000,00 lebih mahal daripada mi instan. Pembelian 2 bungkus mi instan dan 3 bungkus kopi berjumlah Rp34.000,00.","statements":[{"text":"Model persamaannya adalah 2x + 3(x + 3.000) = 34.000.","truth":true,"exp":"Harga mi adalah x dan harga kopi x + 3.000. Jadi total 2 mi dan 3 kopi dinyatakan 2x + 3(x + 3.000) = 34.000."},{"text":"Harga satu bungkus mi instan adalah Rp5.000,00.","truth":true,"exp":"2x + 3(x + 3.000) = 34.000 → 5x + 9.000 = 34.000 → 5x = 25.000 → x = 5.000."},{"text":"Harga satu bungkus kopi adalah Rp8.000,00.","truth":true,"exp":"Harga kopi = x + 3.000 = 5.000 + 3.000 = Rp8.000,00."},{"text":"Harga kopi lebih mahal Rp2.000,00 daripada mi instan.","truth":false,"exp":"Selisih harga kopi dan mi adalah Rp3.000,00 sesuai informasi soal, bukan Rp2.000,00."},{"text":"Harga 4 bungkus mi instan dan 2 bungkus kopi adalah Rp36.000,00.","truth":true,"exp":"4 mi + 2 kopi = 4(5.000) + 2(8.000) = 20.000 + 16.000 = Rp36.000,00."}],"level":"Menengah"},{"num":27,"part":"C","type":"tf","group":"plsv","q":"Sebuah lahan berbentuk persegi panjang memiliki lebar x meter dan panjang (x + 6) meter. Keliling lahan adalah 60 m. Biaya pagar adalah Rp25.000,00 per meter.","statements":[{"text":"Lebar lahan adalah 12 m.","truth":true,"exp":"2[x + (x + 6)] = 60 → 4x + 12 = 60 → 4x = 48 → x = 12 m."},{"text":"Panjang lahan adalah 18 m.","truth":true,"exp":"Panjang = x + 6 = 12 + 6 = 18 m."},{"text":"Luas lahan adalah 216 m².","truth":true,"exp":"Luas = 12 × 18 = 216 m²."},{"text":"Biaya untuk memasang pagar di seluruh keliling lahan adalah Rp1.500.000,00.","truth":true,"exp":"Pagar mengikuti keliling 60 m. Biaya = 60 × Rp25.000,00 = Rp1.500.000,00."},{"text":"Keliling lahan tersebut adalah 56 m.","truth":false,"exp":"Keliling yang diketahui dalam soal adalah 60 m, bukan 56 m."}],"level":"Menengah"},{"num":28,"part":"C","type":"tf","group":"plsv","q":"Seseorang membeli 3 kg apel, membayar dengan uang Rp100.000,00, dan menerima kembalian Rp10.000,00.","statements":[{"text":"Jumlah uang yang dibelanjakan adalah Rp90.000,00.","truth":true,"exp":"Uang yang dibelanjakan = Rp100.000,00 − Rp10.000,00 = Rp90.000,00."},{"text":"Harga apel per kilogram adalah Rp30.000,00.","truth":true,"exp":"Harga per kilogram = Rp90.000,00 ÷ 3 = Rp30.000,00."},{"text":"Harga 4 kg apel dengan harga satuan yang sama adalah Rp120.000,00.","truth":true,"exp":"Harga 4 kg = 4 × Rp30.000,00 = Rp120.000,00."},{"text":"Harga 2 kg apel adalah Rp50.000,00.","truth":false,"exp":"Harga 2 kg = 2 × Rp30.000,00 = Rp60.000,00, bukan Rp50.000,00."},{"text":"Harga 1 kg apel adalah Rp30.000,00.","truth":true,"exp":"Harga satu kilogram sama dengan harga satuan, yaitu Rp30.000,00."}],"level":"Menengah"},{"num":29,"part":"C","type":"tf","group":"ptlsv","q":"Sebuah usaha memiliki biaya tetap Rp120.000,00 dan biaya variabel Rp8.000,00 untuk setiap produk. Setiap produk dijual Rp14.000,00. Misalkan x adalah banyak produk yang terjual.","statements":[{"text":"Model biaya total adalah 120.000 + 8.000x.","truth":true,"exp":"Biaya total = biaya tetap + biaya variabel per produk × jumlah produk, yaitu 120.000 + 8.000x."},{"text":"Model pendapatan adalah 14.000x.","truth":true,"exp":"Pendapatan = harga jual per produk × jumlah terjual = 14.000x."},{"text":"Agar tidak rugi, banyak produk yang terjual minimal 20 unit.","truth":true,"exp":"Tidak rugi berarti pendapatan ≥ biaya total. 14.000x ≥ 120.000 + 8.000x → 6.000x ≥ 120.000 → x ≥ 20."},{"text":"Jika terjual 19 unit, usaha memperoleh keuntungan.","truth":false,"exp":"Untuk 19 unit, pendapatan Rp266.000,00 sedangkan biaya Rp272.000,00. Usaha rugi Rp6.000,00."},{"text":"Jika terjual 21 unit, usaha memperoleh keuntungan.","truth":true,"exp":"Untuk 21 unit, pendapatan Rp294.000,00 dan biaya Rp288.000,00. Keuntungan = Rp6.000,00."}],"level":"Menengah"},{"num":30,"part":"C","type":"tf","group":"ptlsv","q":"Sebuah sekolah menyewa bus dengan biaya tetap Rp400.000,00. Konsumsi setiap peserta membutuhkan biaya Rp12.000,00. Anggaran keseluruhan tidak boleh melebihi Rp1.000.000,00. Jika jumlah peserta adalah x orang, gunakan informasi tersebut untuk menilai pernyataan berikut.","statements":[{"text":"Model pertidaksamaannya adalah 400.000 + 12.000x ≤ 1.000.000.","truth":true,"exp":"Biaya total adalah biaya tetap Rp400.000,00 ditambah Rp12.000,00 untuk setiap peserta. Karena tidak boleh melebihi anggaran, tandanya ≤."},{"text":"Jumlah peserta paling banyak 50 orang.","truth":true,"exp":"400.000 + 12.000x ≤ 1.000.000 → 12.000x ≤ 600.000 → x ≤ 50."},{"text":"Jika peserta 45 orang, total biaya adalah Rp940.000,00 dan masih sesuai anggaran.","truth":true,"exp":"Biaya = 400.000 + 12.000(45) = Rp940.000,00, masih di bawah anggaran Rp1.000.000,00."},{"text":"Jika peserta 55 orang, total biaya masih sesuai anggaran.","truth":false,"exp":"Biaya = 400.000 + 12.000(55) = Rp1.060.000,00, melebihi anggaran."},{"text":"Jumlah peserta harus paling sedikit 50 orang.","truth":false,"exp":"Hasil pertidaksamaan x ≤ 50 berarti jumlah peserta paling banyak 50 orang, bukan paling sedikit."}],"level":"Menengah"}];
+const GROUPS = {"pyth":{"label":"Teorema Pythagoras","cls":"g1","fill":"f1"},"koord":{"label":"Koordinat Kartesius","cls":"g5","fill":"f5"},"ruang":{"label":"Bangun Ruang Sisi Datar","cls":"g3","fill":"f3"},"plsv":{"label":"Persamaan Linear Satu Variabel","cls":"g2","fill":"f2"},"ptlsv":{"label":"Pertidaksamaan Linear Satu Variabel","cls":"g4","fill":"f4"}};
+const LETTERS = ["A","B","C","D","E"];
+const TOTAL = Q.length;
+let current = 0;
+let answers = new Array(TOTAL).fill(null);
+let drafts = Q.map(q => q.type === "multi" ? [] : (q.type === "tf" ? new Array(q.statements.length).fill(null) : null));
+
+const $ = id => document.getElementById(id);
+const esc = value => String(value).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const scoreNow = () => answers.reduce((sum,a,i) => sum + (a !== null && isCorrect(Q[i],a) ? 1 : 0),0);
+function isCorrect(q, answer){
+  if(answer === null) return false;
+  if(q.type === "single") return answer === q.key;
+  if(q.type === "multi"){
+    const a = [...answer].sort((x,y)=>x-y), k = [...q.key].sort((x,y)=>x-y);
+    return a.length === k.length && a.every((v,i)=>v===k[i]);
+  }
+  return answer.length === q.statements.length && answer.every((v,i)=>v === q.statements[i].truth);
+}
+function updateScorePill(){ $("score-pill").textContent = "Benar: " + scoreNow() + " / " + TOTAL; }
+function startQuiz(){
+  $("start-screen").style.display = "none";
+  $("quiz-screen").style.display = "block";
+  loadQuestion();
+}
+function loadQuestion(){
+  const q = Q[current], group = GROUPS[q.group];
+  $("prog-fill").style.width = ((current+1)/TOTAL*100) + "%";
+  $("q-counter").textContent = (current+1) + " / " + TOTAL;
+  $("q-num").textContent = "Soal " + q.num + " • " + (q.level || "Latihan");
+  $("q-title").textContent = q.q;
+  $("part-badge").textContent = q.part === "A" ? "A • Pilihan Ganda" : (q.part === "B" ? "B • Pilihan Ganda Kompleks" : "C • Benar–Salah");
+  $("topic-badge").textContent = group.label;
+  $("q-instruction").textContent = q.type === "single"
+    ? "Pilih satu jawaban yang paling tepat. Jawaban akan langsung diperiksa."
+    : (q.type === "multi" ? "Pilih semua pilihan yang benar, kemudian tekan “Periksa Jawaban”." : "Pilih Benar atau Salah pada setiap pernyataan, kemudian tekan “Periksa Jawaban”.");
+  renderInteraction();
+  renderFeedback();
+  $("prev-btn").disabled = current === 0;
+  $("next-btn").textContent = current === TOTAL-1 ? "✅ Selesai & Lihat Hasil" : "Selanjutnya →";
+  $("next-btn").disabled = answers[current] === null;
+  updateScorePill();
+}
+function renderInteraction(){
+  const q = Q[current], ans = answers[current], draft = drafts[current];
+  const box = $("interaction");
+  if(q.type === "single"){
+    box.innerHTML = '<div class="options" id="single-options"></div>';
+    const list = $("single-options");
+    q.options.forEach((opt,i)=>{
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "opt" + (ans === i ? (i===q.key ? " correct" : " wrong") : "");
+      b.disabled = ans !== null;
+      b.innerHTML = `<span class="opt-key">${LETTERS[i]}</span><span class="opt-text">${esc(opt)}</span>`;
+      b.addEventListener("click",()=>submitSingle(i));
+      if(ans !== null && i === q.key) b.classList.add("correct");
+      list.appendChild(b);
+    });
+  } else if(q.type === "multi"){
+    box.innerHTML = '<div class="options" id="multi-options"></div><div class="check-row"><button class="btn-primary" id="check-btn" disabled>Periksa Jawaban</button></div>';
+    const list = $("multi-options");
+    const selected = ans === null ? draft : ans;
+    q.options.forEach((opt,i)=>{
+      const b = document.createElement("button");
+      b.type = "button";
+      const chosen = selected.includes(i);
+      const locked = ans !== null;
+      b.className = "opt" + (chosen ? " selected" : "");
+      b.disabled = locked;
+      b.innerHTML = `<span class="opt-key">${LETTERS[i]}</span><span class="opt-text">${esc(opt)}</span>`;
+      if(locked && q.key.includes(i)) b.classList.add("correct");
+      if(locked && chosen && !q.key.includes(i)) b.classList.add("wrong");
+      b.addEventListener("click",()=>toggleMulti(i));
+      list.appendChild(b);
+    });
+    const check = $("check-btn");
+    check.disabled = ans !== null || draft.length === 0;
+    check.addEventListener("click",submitMulti);
+    if(ans !== null) check.style.display = "none";
+  } else {
+    box.innerHTML = '<div class="statement-list" id="statement-list"></div><div class="check-row"><button class="btn-primary" id="check-btn" disabled>Periksa Jawaban</button></div>';
+    const list = $("statement-list");
+    q.statements.forEach((st,i)=>{
+      const selected = ans === null ? draft[i] : ans[i];
+      const wrap = document.createElement("div");
+      wrap.className = "statement";
+      if(ans !== null) wrap.classList.add(ans[i] === st.truth ? "ok" : "bad");
+      const letter = String.fromCharCode(97+i);
+      wrap.innerHTML = `<div class="statement-text"><strong>${letter}.</strong> ${esc(st.text)}</div>
+        <div class="statement-meta"><span class="statement-letter">Pilih penilaianmu</span>
+        <div class="tf-choice">
+          <button type="button" class="tf-btn ${selected===true?"active":""}" ${ans!==null?"disabled":""}>Benar</button>
+          <button type="button" class="tf-btn ${selected===false?"active":""}" ${ans!==null?"disabled":""}>Salah</button>
+        </div></div>`;
+      const btns = wrap.querySelectorAll(".tf-btn");
+      btns[0].addEventListener("click",()=>setTF(i,true));
+      btns[1].addEventListener("click",()=>setTF(i,false));
+      list.appendChild(wrap);
+    });
+    const check = $("check-btn");
+    check.disabled = ans !== null || draft.some(v=>v===null);
+    check.addEventListener("click",submitTF);
+    if(ans !== null) check.style.display = "none";
+  }
+}
+function submitSingle(i){
+  if(answers[current]!==null) return;
+  answers[current]=i;
+  renderInteraction(); renderFeedback(); updateScorePill();
+  $("next-btn").disabled=false;
+}
+function toggleMulti(i){
+  if(answers[current]!==null) return;
+  const a=drafts[current], idx=a.indexOf(i);
+  if(idx>=0) a.splice(idx,1); else a.push(i);
+  renderInteraction();
+}
+function submitMulti(){
+  if(answers[current]!==null || drafts[current].length===0) return;
+  answers[current]=[...drafts[current]];
+  renderInteraction(); renderFeedback(); updateScorePill();
+  $("next-btn").disabled=false;
+}
+function setTF(index,value){
+  if(answers[current]!==null) return;
+  drafts[current][index]=value;
+  renderInteraction();
+}
+function submitTF(){
+  if(answers[current]!==null || drafts[current].some(v=>v===null)) return;
+  answers[current]=[...drafts[current]];
+  renderInteraction(); renderFeedback(); updateScorePill();
+  $("next-btn").disabled=false;
+}
+function makeSteps(items){
+  return items.map((t,i)=>`<div class="step"><span class="step-num">${i+1}</span><span class="step-text">${esc(t)}</span></div>`).join("");
+}
+function renderFeedback(){
+  const q=Q[current], ans=answers[current], fb=$("feedback");
+  if(ans===null){fb.className="feedback";fb.innerHTML="";$("nav-hint").textContent=q.type==="single"?"Pilih satu jawaban": "Lengkapi jawaban, lalu periksa";return;}
+  const ok=isCorrect(q,ans);
+  fb.className="feedback show "+(ok?"ok":"bad");
+  let body="";
+  if(q.type==="single"){
+    const keyText=q.options[q.key];
+    body=`<div class="fb-key">Kunci jawaban: <strong>${LETTERS[q.key]}. ${esc(keyText)}</strong></div><div class="fb-title">📖 Pembahasan Langkah demi Langkah</div>${makeSteps(q.steps)}`;
+  }else if(q.type==="multi"){
+    const key=q.key.map(i=>LETTERS[i]).join(", ");
+    body=`<div class="fb-key">Pilihan yang benar: <strong>${key}</strong><br>Jawabanmu: <strong>${ans.map(i=>LETTERS[i]).join(", ") || "Tidak memilih"}</strong></div><div class="fb-title">📖 Evaluasi Setiap Pilihan</div>`;
+    body+=q.steps.map((s,i)=>`<div class="review-line ${q.key.includes(i)?"good":"bad"}"><strong>${LETTERS[i]}.</strong> ${esc(s)}</div>`).join("");
+  }else{
+    body=`<div class="fb-key">Kunci: <strong>${q.statements.map(s=>s.truth?"B":"S").join(", ")}</strong></div><div class="fb-title">📖 Pembahasan Setiap Pernyataan</div>`;
+    body+=q.statements.map((s,i)=>{
+      const chosen=ans[i]?"Benar":"Salah", key=s.truth?"Benar":"Salah", match=ans[i]===s.truth, letter=String.fromCharCode(97+i);
+      return `<div class="review-line ${match?"good":"bad"}"><strong>${letter}. Pilihanmu: ${chosen} • Kunci: ${key}.</strong><br>${esc(s.exp)}</div>`;
+    }).join("");
+  }
+  fb.innerHTML=`<div class="fb-head">${ok?"✅ Jawabanmu benar!":"❌ Jawabanmu belum sepenuhnya tepat."}</div>${body}`;
+  $("nav-hint").textContent=ok?"Bagus! Lanjut ke nomor berikutnya.":"Pelajari pembahasan sebelum melanjutkan.";
+}
+function prevQ(){if(current>0){current--;loadQuestion();window.scrollTo({top:0,behavior:"smooth"});}}
+function nextQ(){
+  if(answers[current]===null)return;
+  if(current<TOTAL-1){current++;loadQuestion();window.scrollTo({top:0,behavior:"smooth"});}
+  else showScore();
+}
+function answerSummary(q,ans){
+  if(q.type==="single") return "Jawabanmu: "+LETTERS[ans]+". "+q.options[ans]+"<br>Kunci: "+LETTERS[q.key]+". "+q.options[q.key];
+  if(q.type==="multi") return "Jawabanmu: "+(ans.map(i=>LETTERS[i]).join(", ")||"Tidak memilih")+"<br>Kunci: "+q.key.map(i=>LETTERS[i]).join(", ");
+  return "Jawabanmu: "+ans.map(v=>v?"B":"S").join(", ")+"<br>Kunci: "+q.statements.map(s=>s.truth?"B":"S").join(", ");
+}
+function reviewExplanation(q,ans){
+  if(q.type==="single") return makeSteps(q.steps);
+  if(q.type==="multi") return q.steps.map((s,i)=>`<div class="review-line ${q.key.includes(i)?"good":"bad"}"><strong>${LETTERS[i]}.</strong> ${esc(s)}</div>`).join("");
+  return q.statements.map((s,i)=>{
+    const match=ans[i]===s.truth,letter=String.fromCharCode(97+i);
+    return `<div class="review-line ${match?"good":"bad"}"><strong>${letter}. ${s.truth?"Benar":"Salah"}.</strong> ${esc(s.exp)}</div>`;
+  }).join("");
+}
+function showScore(){
+  $("quiz-screen").style.display="none";
+  $("score-screen").style.display="block";
+  const correct=scoreNow(), pct=Math.round(correct/TOTAL*100);
+  $("score-big").textContent=pct;
+  $("s-benar").textContent=correct;
+  $("s-salah").textContent=TOTAL-correct;
+  $("s-pct").textContent=pct+"%";
+  let msg,sub,trophy;
+  if(pct===100){msg="Sempurna! Luar Biasa! 🎉";sub="Semua nomor dijawab dengan tepat.";trophy="🏆";}
+  else if(pct>=80){msg="Sangat Bagus! 👏";sub="Pemahamanmu sudah sangat baik. Pertahankan!";trophy="🥇";}
+  else if(pct>=65){msg="Bagus! Terus Berlatih!";sub="Tinjau kembali pembahasan pada nomor yang belum tepat.";trophy="🥈";}
+  else if(pct>=50){msg="Tetap Semangat!";sub="Kamu sudah memiliki dasar. Perkuat lagi materi yang belum dikuasai.";trophy="🥉";}
+  else{msg="Ayo Belajar Lagi! 💪";sub="Baca pembahasan dengan teliti, lalu ulangi kuis untuk memperkuat pemahaman.";trophy="📚";}
+  $("score-msg").textContent=msg;$("score-sub").textContent=sub;$("trophy").textContent=trophy;
+  const stats={}; Object.keys(GROUPS).forEach(k=>stats[k]={c:0,t:0});
+  Q.forEach((q,i)=>{stats[q.group].t++;if(answers[i]!==null&&isCorrect(q,answers[i]))stats[q.group].c++;});
+  $("topic-bars").innerHTML=Object.entries(GROUPS).map(([k,g])=>{
+    const s=stats[k],p=s.t?Math.round(s.c/s.t*100):0;
+    return `<div class="topic-row"><span class="topic-label">${esc(g.label)}</span><div class="topic-track"><div class="topic-fill" style="width:${p}%"></div></div><span class="topic-count">${s.c}/${s.t}</span></div>`;
+  }).join("");
+  $("rv-list").innerHTML=Q.map((q,i)=>{
+    const ans=answers[i],ok=isCorrect(q,ans);
+    return `<details class="rv ${ok?"ok":"bad"}"><summary><span class="rv-icon">${ok?"✓":"✗"}</span><span>Nomor ${q.num} • ${esc(GROUPS[q.group].label)} • ${ok?"Benar":"Perlu dipelajari"}</span></summary><div class="rv-body"><div class="rv-q">${esc(q.q)}</div><div class="rv-detail">${answerSummary(q,ans)}</div>${reviewExplanation(q,ans)}</div></details>`;
+  }).join("");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function restartQuiz(){
+  current=0;answers=new Array(TOTAL).fill(null);
+  drafts=Q.map(q=>q.type==="multi"?[]:(q.type==="tf"?new Array(q.statements.length).fill(null):null));
+  $("score-screen").style.display="none";$("quiz-screen").style.display="block";
+  loadQuestion();window.scrollTo({top:0,behavior:"smooth"});
+}
+</script>
+</body>
+</html>
